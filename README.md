@@ -200,7 +200,7 @@ Tudo fica em **`js/config.js`**, com comentários. Os ajustes mais comuns:
 | Regiões do filtro (polígonos) | `regions` |
 | Regras de fusão de duplicatas | `dedupe` |
 | Heurística de tsunami | `tsunamiHeuristic` |
-| Provedor de mapas | `map.tileUrl` (respeite a [política de uso do OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/)) |
+| Provedor de mapas | `map.tileUrl` |
 | Contas do X | `x.accounts` |
 
 As preferências do usuário (filtros, alertas, idioma e localização arredondada a ~1 km) ficam só no `localStorage` do navegador.
