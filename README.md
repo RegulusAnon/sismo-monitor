@@ -4,7 +4,7 @@ Monitor **open-source** de terremotos, tremores e **alertas de tsunami** em temp
 É um site estático (HTML + CSS + JavaScript puro, sem build) que roda direto no **GitHub Pages**.
 Tem também um servidor Python opcional e uma imagem Docker para quem quiser alertas de tsunami com menos atraso.
 
-> ⚠️ **Este não é um sistema oficial de alerta.** Em caso de terremoto ou tsunami, siga sempre a
+> 🤓☝️⚠️ **Este não é um sistema oficial de alerta.** Em caso de terremoto ou tsunami, siga sempre a
 > Defesa Civil (199) e as autoridades locais. Os dados vêm de agências oficiais, mas podem ter atraso,
 > erro ou ficar fora do ar.
 
@@ -126,29 +126,6 @@ docker compose up --build        # ou: docker build -t sismo-monitor . && docker
 ```
 
 Variáveis de ambiente: `PORT` (8080), `HOST` (0.0.0.0 no container) e `REFRESH_SECONDS` (60).
-
----
-
-## 🌐 Hospedar no GitHub Pages
-
-1. Crie um repositório (público) e envie os arquivos para a branch `main`.
-2. Vá em **Settings → Pages → Build and deployment → Source** e escolha **GitHub Actions**.
-3. Em **Actions**, rode o workflow **"Deploy (GitHub Pages + feeds)"** (ou faça qualquer push).
-4. O site fica em `https://SEU-USUARIO.github.io/sismo-monitor/`.
-5. Opcional: troque `repoUrl` em `js/config.js` e o `USER_AGENT` em `scripts/fetch_feeds.py` pelo endereço do seu repositório.
-
-O workflow roda **a cada 10 minutos**: baixa os boletins de tsunami e os dados da USP, grava em `data/` e republica
-o site, sem criar commits. Dá para reduzir para `*/5` no `deploy.yml`, mas o GitHub pode atrasar execuções agendadas
-em horários de pico.
-
-> ⏱️ **Atraso do tsunami no GitHub Pages**: no site estático, os boletins de tsunami podem chegar com 5 a 15 min de atraso
-> (os terremotos da USGS e do EMSC continuam praticamente em tempo real). Para reduzir esse atraso:
-> - publique o proxy de `extras/cors-proxy-worker.js` no **Cloudflare Workers** (plano grátis) e coloque a URL em
->   `CONFIG.corsProxy` (ex.: `'https://meu-proxy.workers.dev/?url='`); ou
-> - hospede com `server.py` ou Docker (Render, Fly.io, Railway, uma VPS ou um Raspberry Pi).
->
-> Em repositórios públicos, o GitHub desativa workflows agendados depois de **60 dias sem commits**.
-> Basta um commit ou clicar em *Enable workflow* para reativar.
 
 ---
 
