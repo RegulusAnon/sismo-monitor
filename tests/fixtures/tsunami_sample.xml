@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Amostra FICTÍCIA com a mesma estrutura dos feeds Atom do tsunami.gov (para testes). -->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:georss="http://www.georss.org/georss">
+  <title>TSUNAMI MESSAGE NUMBER   1</title>
+  <updated>2025-01-01T12:10:00Z</updated>
+  <author><name>Example</name><uri>https://www.tsunami.gov/</uri></author>
+  <link type="application/atom+xml" rel="self" title="self" href="https://www.tsunami.gov/events/xml/PHEBAtom.xml"/>
+  <entry>
+    <title>100 km W of Example Island</title>
+    <updated>2025-01-01T12:10:00Z</updated>
+    <geo:lat>-20.500</geo:lat>
+    <geo:long>-71.250</geo:long>
+    <summary type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><strong>Category:</strong> Threat<br/><strong>Bulletin Issue Time: </strong> 2025.01.01 12:10:00 UTC<br/><strong>Preliminary Magnitude: </strong>7.8(Mwp)<br/><strong>Lat/Lon: </strong>-20.500 / -71.250<br/><strong>Affected Region: </strong>NEAR COAST OF NORTHERN CHILE<br/><b>Note:</b>  <br/><strong>Definition: </strong>Threat messages may be updated, downgraded, or canceled. <a href="https://www.tsunami.gov/events/PHEB/2025/01/01/example/1/WEPA40/WEPA40.txt">View bulletin</a><img src="https://www.tsunami.gov/events/PHEB/2025/01/01/example/1/WEPA40/" alt="Energy Map" /></div></summary>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000001</id>
+    <link rel="related" title="CapXML document" href="https://www.tsunami.gov/events/PHEB/2025/01/01/example/1/WEPA40/PHEBCAP.xml" type="application/cap+xml" />
+    <link rel="alternate" title="Bulletin" href="https://www.tsunami.gov/events/PHEB/2025/01/01/example/1/WEPA40/WEPA40.xml" type="application/xml" />
+  </entry>
+</feed>

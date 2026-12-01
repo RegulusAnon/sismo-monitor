@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sismo Monitor — terremotos e tsunamis em tempo quase real</title>
+  <meta name="description" content="Monitor open-source de terremotos e alertas de tsunami em tempo quase real (USGS, EMSC, USP, NOAA/PTWC)." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+  <!-- Leaflet 1.9.4 (mapa). Hashes SRI conferidos contra o pacote npm oficial. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#event-list" data-i18n="skipToList">Pular para a lista de eventos</a>
+
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/favicon.svg" alt="" width="28" height="28" />
+      <div>
+        <h1>Sismo Monitor</h1>
+        <p class="subtitle" data-i18n="subtitle">Terremotos e tsunamis em tempo quase real</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="status" id="source-status" aria-live="polite"></div>
+      <span class="last-update" id="last-update" aria-live="polite"></span>
+      <button class="btn btn-icon" id="btn-refresh" type="button" data-i18n-title="refreshNow" title="Atualizar agora">
+        <span aria-hidden="true">⟳</span><span class="visually-hidden" data-i18n="refreshNow">Atualizar agora</span>
+      </button>
+      <button class="btn btn-icon" id="btn-settings" type="button" aria-expanded="false" aria-controls="settings-panel"
+              data-i18n-title="alertSettings" title="Configurar alertas">
+        <span aria-hidden="true">🔔</span><span class="visually-hidden" data-i18n="alertSettings">Configurar alertas</span>
+      </button>
+      <button class="btn btn-lang" id="btn-lang" type="button" aria-label="Language / Idioma">EN</button>
+    </div>
+  </header>
+
+  <!-- ===================== BANNER DE TSUNAMI ===================== -->
+  <section id="tsunami-banner" class="tsunami-banner" hidden role="alert" aria-live="assertive"></section>
+
+  <!-- ===================== PAINEL DE ALERTAS ===================== -->
+  <section id="settings-panel" class="settings-panel" hidden>
+    <h2 data-i18n="alertSettings">Configurar alertas</h2>
+    <label class="check">
+      <input type="checkbox" id="opt-sound" />
+      <span data-i18n="optSound">Alerta sonoro</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-browser" />
+      <span data-i18n="optBrowser">Notificação do navegador</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-tsunami" />
+      <span data-i18n="optTsunami">Sempre alertar boletins de tsunami (vigilância ou acima)</span>
+    </label>
+    <label class="field">
+      <span data-i18n="optThreshold">Alertar terremotos a partir de magnitude</span>
+      <input type="number" id="opt-threshold" min="0" max="9" step="0.1" inputmode="decimal" />
+    </label>
+    <div class="settings-row">
+      <button class="btn" id="btn-test-alert" type="button" data-i18n="testAlert">Testar alerta</button>
+      <button class="btn" id="btn-geolocate" type="button" data-i18n="useMyLocation">📍 Usar minha localização</button>
+    </div>
+    <p class="hint" id="reference-hint"></p>
+  </section>
+
+  <!-- ===================== FILTROS ===================== -->
+  <form class="filters" id="filters" aria-label="Filtros">
+    <label class="field">
+      <span data-i18n="fMinMag">Magnitude mínima</span>
+      <select id="f-minmag">
+        <option value="0">0+</option>
+        <option value="1">1+</option>
+        <option value="2.5">2,5+</option>
+        <option value="3">3+</option>
+        <option value="4">4+</option>
+        <option value="4.5">4,5+</option>
+        <option value="5">5+</option>
+        <option value="6">6+</option>
+        <option value="7">7+</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="fRegion">Região</span>
+      <select id="f-region"></select>
+    </label>
+    <label class="field">
+      <span data-i18n="fPeriod">Período</span>
+      <select id="f-period">
+        <option value="hour" data-i18n="period_hour">Última 1 h</option>
+        <option value="day" data-i18n="period_day">Últimas 24 h</option>
+        <option value="week" data-i18n="period_week">Últimos 7 dias</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="fType">Tipo</span>
+      <select id="f-type">
+        <option value="all" data-i18n="type_all">Todos</option>
+        <option value="quake" data-i18n="type_quake">Só terremotos</option>
+        <option value="tsunami" data-i18n="type_tsunami">Só com tsunami</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="fSort">Ordenar</span>
+      <select id="f-sort">
+        <option value="time" data-i18n="sort_time">Mais recentes</option>
+        <option value="mag" data-i18n="sort_mag">Maior magnitude</option>
+        <option value="dist" data-i18n="sort_dist">Mais próximos</option>
+      </select>
+    </label>
+    <label class="check check-inline">
+      <input type="checkbox" id="f-plates" />
+      <span data-i18n="fPlates">Placas tectônicas</span>
+    </label>
+    <label class="check check-inline">
+      <input type="checkbox" id="f-grid" />
+      <span data-i18n="fGrid">Grade lat/long</span>
+    </label>
+  </form>
+
+  <!-- Abas (só aparecem no celular) -->
+  <nav class="tabs" aria-label="Visualização">
+    <button type="button" class="tab active" data-view="list" data-i18n="tabList">Lista</button>
+    <button type="button" class="tab" data-view="map" data-i18n="tabMap">Mapa</button>
+  </nav>
+
+  <!-- ===================== CONTEÚDO ===================== -->
+  <main class="layout" data-active-view="list">
+    <section class="panel panel-map" aria-label="Mapa">
+      <div id="map" role="region" aria-label="Mapa de eventos"></div>
+    </section>
+
+    <section class="panel panel-list" aria-labelledby="list-title">
+      <div class="list-header">
+        <h2 id="list-title" data-i18n="recentEvents">Eventos recentes</h2>
+        <span class="counter" id="event-count"></span>
+      </div>
+      <div class="summary" id="summary"></div>
+      <ol class="event-list" id="event-list" tabindex="-1"></ol>
+      <button class="btn btn-more" id="btn-more" type="button" hidden data-i18n="showMore">Mostrar mais</button>
+    </section>
+  </main>
+
+  <!-- ===================== DETALHES ===================== -->
+  <aside id="details" class="details" hidden aria-labelledby="details-title" role="dialog" aria-modal="false">
+    <button class="btn btn-icon details-close" id="details-close" type="button" data-i18n-title="close" title="Fechar">✕</button>
+    <div id="details-body"></div>
+  </aside>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- ===================== RODAPÉ ===================== -->
+  <footer class="footer">
+    <p class="disclaimer" data-i18n-html="disclaimer">
+      <strong>Este não é um sistema oficial de alerta.</strong> Em caso de terremoto ou tsunami, siga sempre as orientações da
+      Defesa Civil (199) e das autoridades locais.
+    </p>
+    <p data-i18n-html="dataCredits">
+      Dados: <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a>,
+      <a href="https://www.emsc-csem.org/" target="_blank" rel="noopener">EMSC-CSEM</a>,
+      <a href="https://www.sismo.iag.usp.br/" target="_blank" rel="noopener">Centro de Sismologia USP</a>,
+      <a href="https://www.tsunami.gov/" target="_blank" rel="noopener">NOAA / tsunami.gov (PTWC e NTWC)</a>.
+    </p>
+    <p><span data-i18n="openSource">Código aberto (MIT)</span> · <a href="https://github.com/" id="repo-link" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="js/app.js"></script>
+  <noscript><p class="noscript">Ative o JavaScript para usar o Sismo Monitor.</p></noscript>
+</body>
+</html>
